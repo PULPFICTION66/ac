@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<!-- saved from url=(0022)http://localhost:3000/ -->
+<html lang="zh-Hant"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><style data-merge-styles="true"></style>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="簡易電子佈告欄，支援發佈、編輯、刪除，以及搜尋與分頁 API。">
+  <title>電子佈告欄 | BBS</title>
+  <link rel="stylesheet" href="./電子佈告欄 _ BBS_files/styles.css">
+</head>
+<body>
+  <header class="container">
+    <h1>電子佈告欄</h1>
+    <p style="color:#57606a;margin:4px 0 0">發佈與管理貼文．後端提供搜尋、分頁、統計 API</p>
+  </header>
+  <main class="container">
+    <section class="card">
+      <h2>發佈新貼文</h2>
+      <form id="post-form">
+        <div id="notice" class="notice hidden" role="status" aria-live="polite">發佈成功</div>
+        <div class="row">
+          <label for="title">標題</label>
+          <input id="title" name="title" required="" maxlength="80">
+        </div>
+        <div class="row">
+          <label for="author">作者</label>
+          <input id="author" name="author" placeholder="匿名" maxlength="40">
+        </div>
+        <div class="row">
+          <label for="content">內容</label>
+          <textarea id="content" name="content" required="" rows="5" maxlength="2000"></textarea>
+        </div>
+        <button type="submit" class="primary">發佈</button>
+      </form>
+    </section>
+    <section class="card">
+      <div class="list-header">
+        <h2>最新貼文</h2>
+        <button id="refresh" class="ghost">重新整理</button>
+      </div>
+      <form id="search-form" class="toolbar" aria-label="搜尋">
+        <input id="q" name="q" placeholder="搜尋標題或內容">
+        <input id="author-filter" name="author" placeholder="作者">
+        <select id="pageSize">
+          <option value="5">每頁 5 筆</option>
+          <option value="10">每頁 10 筆</option>
+          <option value="20">每頁 20 筆</option>
+        </select>
+        <button type="submit">套用</button>
+      </form>
+      <div class="pager">
+        <button id="prev" class="ghost" disabled="">← 上一頁</button>
+        <span id="page-label">第 1 頁</span>
+        <button id="next" class="ghost" disabled="">下一頁 →</button>
+      </div>
+      <ul id="posts" class="posts">
+    <li class="post">
+      <div class="post-title">a</div>
+      <div class="post-meta">a • 2026/3/8 下午8:22:55</div>
+      <div class="post-content">a</div>
+      <div class="post-actions">
+        <button class="edit">編輯</button>
+        <button class="danger delete">刪除</button>
+      </div>
+    </li>
+  
+    <li class="post">
+      <div class="post-title">a</div>
+      <div class="post-meta">a • 2026/3/8 下午8:16:44</div>
+      <div class="post-content">a</div>
+      <div class="post-actions">
+        <button class="edit">編輯</button>
+        <button class="danger delete">刪除</button>
+      </div>
+    </li>
+  
+    <li class="post">
+      <div class="post-title">SSE test</div>
+      <div class="post-meta">匿名 • 2026/3/8 下午8:14:30</div>
+      <div class="post-content">update</div>
+      <div class="post-actions">
+        <button class="edit">編輯</button>
+        <button class="danger delete">刪除</button>
+      </div>
+    </li>
+  
+    <li class="post">
+      <div class="post-title">ㄇ</div>
+      <div class="post-meta">匿名 • 2026/3/8 下午8:10:17</div>
+      <div class="post-content">aaa</div>
+      <div class="post-actions">
+        <button class="edit">編輯</button>
+        <button class="danger delete">刪除</button>
+      </div>
+    </li>
+  
+    <li class="post">
+      <div class="post-title">hi</div>
+      <div class="post-meta">h • 2026/3/8 下午8:04:33</div>
+      <div class="post-content">h</div>
+      <div class="post-actions">
+        <button class="edit">編輯</button>
+        <button class="danger delete">刪除</button>
+      </div>
+    </li>
+  </ul>
+    </section>
+    <section class="card">
+      <h2>API 快捷</h2>
+      <p>
+        <a href="http://localhost:3000/api/posts" target="_blank">/api/posts</a> ·
+        <a href="http://localhost:3000/api/posts?page=1&amp;pageSize=5" target="_blank">分頁範例</a> ·
+        <a href="http://localhost:3000/api/posts?q=hi" target="_blank">搜尋範例</a> ·
+        <a href="http://localhost:3000/api/stats" target="_blank">/api/stats</a> ·
+        <a href="http://localhost:3000/api/health" target="_blank">/api/health</a>
+      </p>
+    </section>
+  </main>
+  <template id="post-item"></template>
+  <div id="modal" class="modal hidden">
+    <div class="modal-body">
+      <h3>編輯貼文</h3>
+      <form id="edit-form">
+        <input type="hidden" id="edit-id">
+        <div class="row">
+          <label for="edit-title">標題</label>
+          <input id="edit-title" required="" maxlength="80">
+        </div>
+        <div class="row">
+          <label for="edit-author">作者</label>
+          <input id="edit-author" maxlength="40">
+        </div>
+        <div class="row">
+          <label for="edit-content">內容</label>
+          <textarea id="edit-content" rows="5" required="" maxlength="2000"></textarea>
+        </div>
+        <div class="actions">
+          <button type="button" id="cancel" class="ghost">取消</button>
+          <button type="submit" class="primary">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script src="./電子佈告欄 _ BBS_files/app.js.下載"></script>
+  <noscript>需要啟用 JavaScript</noscript>
+
+
+</body></html>
